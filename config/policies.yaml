@@ -1,0 +1,7 @@
+policy_name: NimbusFort Default Security Gate
+rules:
+  max_critical: 0
+  max_high: 2
+  max_medium: 15
+  max_total_risk_score: 50
+  fail_on_secrets: true

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NimbusFort Security Assessment Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --low: #3b82f6;
+      --pass: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .status-badge {
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+    .status-PASSED { background: rgba(34, 197, 94, 0.15); color: var(--pass); border: 1px solid var(--pass); }
+    .status-FAILED { background: rgba(239, 68, 68, 0.15); color: var(--crit); border: 1px solid var(--crit); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+    .card-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 2rem; font-weight: 700; margin-top: 0.35rem; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-low { color: var(--low); }
+
+    .violations {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--crit);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .violations h3 { margin: 0 0 0.5rem 0; color: var(--crit); font-size: 1rem; }
+    .violations ul { margin: 0; padding-left: 1.25rem; }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: #3b82f6; border-color: #3b82f6; font-weight: 600; }
+    .search-box {
+      margin-left: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.5rem;
+      min-width: 240px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #162032; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .sev-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .sev-CRITICAL { background: rgba(239, 68, 68, 0.2); color: var(--crit); }
+    .sev-HIGH { background: rgba(249, 115, 22, 0.2); color: var(--high); }
+    .sev-MEDIUM { background: rgba(234, 179, 8, 0.2); color: var(--med); }
+    .sev-LOW { background: rgba(59, 130, 246, 0.2); color: var(--low); }
+    .sev-INFO { background: rgba(148, 163, 184, 0.2); color: var(--muted); }
+    code { background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.82rem; }
+    .remediation { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>NimbusFort Security Assessment</h1>
+        <div class="subtitle">
+          Target: <code>{{ report.target }}</code> &bull; Policy: {{ report.policy.policy_name }} &bull; Generated: {{ report.timestamp }}
+        </div>
+      </div>
+      <div class="status-badge status-{{ report.policy.status }}">
+        POLICY {{ report.policy.status }}
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">Risk Score</div>
+        <div class="card-value c-crit">{{ report.summary.total_risk_score }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Findings</div>
+        <div class="card-value">{{ report.summary.total_findings }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Critical</div>
+        <div class="card-value c-crit">{{ report.summary.severity_counts.CRITICAL }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">High</div>
+        <div class="card-value c-high">{{ report.summary.severity_counts.HIGH }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Medium</div>
+        <div class="card-value c-med">{{ report.summary.severity_counts.MEDIUM }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Low</div>
+        <div class="card-value c-low">{{ report.summary.severity_counts.LOW }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="card-label" style="margin-bottom: 0.5rem;">Scanner Breakdown</div>
+      <strong>Checkov (IaC):</strong> {{ report.summary.scanner_counts.checkov }} &nbsp;|&nbsp;
+      <strong>Trivy (Containers/Config):</strong> {{ report.summary.scanner_counts.trivy }} &nbsp;|&nbsp;
+      <strong>Gitleaks (Secrets):</strong> {{ report.summary.scanner_counts.gitleaks }}
+    </div>
+
+    {% if report.policy.violations %}
+    <div class="violations">
+      <h3>Policy Gate Violations</h3>
+      <ul>
+        {% for v in report.policy.violations %}
+        <li>{{ v }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="controls">
+      <button class="filter-btn active" onclick="filterSev('ALL', this)">All ({{ report.summary.total_findings }})</button>
+      <button class="filter-btn" onclick="filterSev('CRITICAL', this)">Critical ({{ report.summary.severity_counts.CRITICAL }})</button>
+      <button class="filter-btn" onclick="filterSev('HIGH', this)">High ({{ report.summary.severity_counts.HIGH }})</button>
+      <button class="filter-btn" onclick="filterSev('MEDIUM', this)">Medium ({{ report.summary.severity_counts.MEDIUM }})</button>
+      <button class="filter-btn" onclick="filterSev('LOW', this)">Low ({{ report.summary.severity_counts.LOW }})</button>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search rule, file, or title..." onkeyup="applyFilters()" />
+    </div>
+
+    <table id="findingsTable">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Scanner</th>
+          <th>Rule ID</th>
+          <th>Finding &amp; Remediation</th>
+          <th>Location</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in report.findings %}
+        <tr data-severity="{{ f.severity }}">
+          <td><span class="sev-pill sev-{{ f.severity }}">{{ f.severity }}</span></td>
+          <td>{{ f.scanner }}</td>
+          <td><code>{{ f.id }}</code></td>
+          <td>
+            <strong>{{ f.title }}</strong>
+            <div class="remediation"><strong>Fix:</strong> {{ f.remediation }}</div>
+          </td>
+          <td><code>{{ f.file_path }}{% if f.line %}:{{ f.line }}{% endif %}</code></td>
+          <td>{{ f.risk_points }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--pass); padding: 2rem;">
+            No security findings detected. Target passed all checks!
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let currentSev = 'ALL';
+    function filterSev(sev, btn) {
+      currentSev = sev;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('#findingsTable tbody tr[data-severity]');
+      rows.forEach(row => {
+        const matchesSev = (currentSev === 'ALL' || row.dataset.severity === currentSev);
+        const matchesText = row.innerText.toLowerCase().includes(query);
+        row.style.display = (matchesSev && matchesText) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

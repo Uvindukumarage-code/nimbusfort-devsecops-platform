@@ -1,0 +1,7 @@
+platform:
+  name: NimbusFort
+  default_target: testdata
+  reports_dir: reports
+
+policy_file: config/policies.yaml
+risk_rules_file: config/risk_rules.yaml
