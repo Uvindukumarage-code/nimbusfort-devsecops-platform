@@ -8,7 +8,7 @@ on:
 
 jobs:
   security-scan:
-    name: Run NimbusFort Security Assessment
+    name: Test & Security Gate
     runs-on: ubuntu-latest
 
     steps:
@@ -37,9 +37,17 @@ jobs:
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
           gitleaks version
 
-      - name: Run NimbusFort Security Scan
+      - name: Run Unit Tests
         run: |
-          python scripts/run_scan.py --target testdata
+          python -m pytest -v
+
+      - name: Strict Security Gate (Production Code)
+        run: |
+          python scripts/run_scan.py --target engine --json-out reports/prod-report.json --html-out reports/prod-report.html
+
+      - name: Generate Demo Assessment Report (Vulnerable Testdata)
+        run: |
+          python scripts/run_scan.py --target testdata --soft-fail --json-out reports/nimbusfort-demo-report.json --html-out reports/nimbusfort-demo-report.html
 
       - name: Upload Security Reports
         if: always()
@@ -47,5 +55,7 @@ jobs:
         with:
           name: nimbusfort-security-reports
           path: |
-            reports/nimbusfort-report.json
-            reports/nimbusfort-report.html
+            reports/prod-report.json
+            reports/prod-report.html
+            reports/nimbusfort-demo-report.json
+            reports/nimbusfort-demo-report.html
