@@ -1,0 +1,14 @@
+# Python virtual environment & cache
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated scan reports (keep .gitkeep)
+reports/*
+!reports/.gitkeep
+
+# Local config & OS files
+config.yaml
+.DS_Store
+Thumbs.db
