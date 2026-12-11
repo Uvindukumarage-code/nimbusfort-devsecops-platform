@@ -33,9 +33,9 @@ The repository includes controlled vulnerable and hardened test fixtures (`testd
 
 ## Report Preview
 
+<!-- Add your actual HTML report screenshot here -->
 
-
-![NimbusFort Security Assessment Report](screenshots/Screenshot (370).png)
+![NimbusFort Security Assessment Report](screenshots/report.png)
 
 ---
 
