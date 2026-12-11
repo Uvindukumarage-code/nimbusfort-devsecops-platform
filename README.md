@@ -5,29 +5,29 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Security](https://img.shields.io/badge/DevSecOps-Checkov%20%7C%20Trivy%20%7C%20Gitleaks-1904DA?logo=aquasecurity&logoColor=white)
 
-An automated DevSecOps security assurance platform and CI/CD policy gate built with **Python**, **Checkov**, **Trivy**, and **Gitleaks**, automated through **GitHub Actions**[cite: 1].
+An automated DevSecOps security assurance platform and CI/CD policy gate built with **Python**, **Checkov**, **Trivy**, and **Gitleaks**, automated through **GitHub Actions**.
 
 ---
 
 ## Project Overview
 
-NimbusFort provides a centralized security assessment engine that orchestrates multiple open-source static analysis and vulnerability scanners across Infrastructure-as-Code (Terraform), container configurations, and source repositories[cite: 1].
+NimbusFort provides a centralized security assessment engine that orchestrates multiple open-source static analysis and vulnerability scanners across Infrastructure-as-Code (Terraform), container configurations, and source repositories.
 
-It normalizes raw scanner outputs into a unified finding schema, deduplicates overlapping alerts, calculates project-defined risk scores, enforces configurable pass/fail security policies, and generates machine-readable JSON alongside interactive HTML reports[cite: 1].
+It normalizes raw scanner outputs into a unified finding schema, deduplicates overlapping alerts, calculates project-defined risk scores, enforces configurable pass/fail security policies, and generates machine-readable JSON alongside interactive HTML reports.
 
-The repository includes controlled vulnerable and hardened test fixtures (`testdata/`) to validate scanner detection, risk scoring, and automated build blocking[cite: 1].
+The repository includes controlled vulnerable and hardened test fixtures (`testdata/`) to validate scanner detection, risk scoring, and automated build blocking.
 
 ---
 
 ## Key Features
 
-- **Multi-Scanner Orchestration:** Executes Checkov (Terraform IaC), Trivy (Dockerfiles, configs, and container images), and Gitleaks (hardcoded secrets and credentials) via Python subprocess wrappers[cite: 1].
-- **Finding Normalization:** Standardizes disparate scanner schemas into a consistent internal data structure with severity levels, file paths, line numbers, and remediation guidance[cite: 1].
+- **Multi-Scanner Orchestration:** Executes Checkov (Terraform IaC), Trivy (Dockerfiles, configs, and container images), and Gitleaks (hardcoded secrets and credentials) via Python subprocess wrappers.
+- **Finding Normalization:** Standardizes disparate scanner schemas into a consistent internal data structure with severity levels, file paths, line numbers, and remediation guidance.
 - **Deterministic Deduplication:** Generates SHA-256 fingerprints per finding to eliminate duplicate alerts across scan runs[cite: 1].
-- **Custom Risk Scoring Engine:** Applies configurable severity weights (`CRITICAL=10`, `HIGH=7`, `MEDIUM=4`, `LOW=1`) from `config/risk_rules.yaml` to compute aggregate repository risk scores[cite: 1].
-- **Configurable Policy Gate:** Evaluates findings against thresholds in `config/policies.yaml` and returns exit code `1` to block non-compliant builds in CI/CD[cite: 1].
-- **Dual Report Generation:** Outputs structured JSON reports (`nimbusfort-report.json`) and standalone interactive HTML dashboards (`nimbusfort-report.html`) with live severity filtering and search[cite: 1].
-- **Automated CI/CD Security Gate:** Runs unit tests, enforces strict security checks on production source code, and archives demo scan artifacts on every push or pull request[cite: 1].
+- **Custom Risk Scoring Engine:** Applies configurable severity weights (`CRITICAL=10`, `HIGH=7`, `MEDIUM=4`, `LOW=1`) from `config/risk_rules.yaml` to compute aggregate repository risk scores.
+- **Configurable Policy Gate:** Evaluates findings against thresholds in `config/policies.yaml` and returns exit code `1` to block non-compliant builds in CI/CD.
+- **Dual Report Generation:** Outputs structured JSON reports (`nimbusfort-report.json`) and standalone interactive HTML dashboards (`nimbusfort-report.html`) with live severity filtering and search.
+- **Automated CI/CD Security Gate:** Runs unit tests, enforces strict security checks on production source code, and archives demo scan artifacts on every push or pull request.
 
 ---
 
@@ -41,7 +41,7 @@ The repository includes controlled vulnerable and hardened test fixtures (`testd
 
 ## Architecture & CI/CD Pipeline
 
-The project uses an automated GitHub Actions pipeline triggered by pushes and pull requests targeting the `main` branch[cite: 1].
+The project uses an automated GitHub Actions pipeline triggered by pushes and pull requests targeting the `main` branch.
 
 ```text
               Developer
