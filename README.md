@@ -338,6 +338,3 @@ GitHub: [@UvinduKumarage-code](https://github.com/Uvindukumarage-code)
 
 *NimbusFort is a learning and portfolio project focused on DevSecOps automation, security policy enforcement, and cloud infrastructure assurance.*
 
-```
-
-```
